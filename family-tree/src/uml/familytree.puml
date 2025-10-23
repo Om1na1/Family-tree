@@ -1,0 +1,93 @@
+@startuml
+title FamilyTree UML (high-level)
+
+package model {
+  abstract class Person {
+    - String id
+    - String fullName
+    - Gender gender
+    - int birthYear
+    - Integer deathYear
+    - Set<String> parentIds
+    - Set<String> childIds
+    - Marriage activeMarriage
+    - List<Marriage> marriages
+    + getId()
+    + getFullName()
+    + isAlive()
+    + ageIn(int)
+    + summaryLine()
+  }
+
+  class Adult
+  class Minor
+  enum Gender { MALE, FEMALE, OTHER }
+  class Marriage {
+    - String spouseA
+    - String spouseB
+    - int yearMarried
+    - Integer divorceYear
+    + getSpouseIdFor(String)
+  }
+
+  Person <|-- Adult
+  Person <|-- Minor
+}
+
+package composite {
+  class PersonNode {
+    - Person person
+    - List<PersonNode> children
+    + addChild(PersonNode)
+  }
+}
+
+package traversal {
+  interface TraversalStrategy {
+    + traverse(String,int,Function)
+  }
+  class DFSTraversal
+  class BFSTraversal
+  TraversalStrategy <|.. DFSTraversal
+  TraversalStrategy <|.. BFSTraversal
+}
+
+package factory {
+  class PersonFactory
+  class IdGenerator
+}
+
+package service {
+  class FamilyTree {
+    - Map<String,Person> persons
+    - TraversalStrategy traversalStrategy
+    + addPerson(Person)
+    + addParentChild(parentId, childId)
+    + marry(a,b,year)
+    + ancestorsOf(id,gens)
+    + descendantsOf(id,gens)
+    + buildPersonNode(id,depth)
+  }
+}
+
+package render {
+  interface Renderer {
+    + renderAncestors(...)
+    + renderDescendants(...)
+    + renderOneLine(Person)
+  }
+  class IndentedRenderer
+  class LineRenderer
+  Renderer <|.. IndentedRenderer
+  Renderer <|.. LineRenderer
+}
+
+PersonNode --> "1" Person
+FamilyTree o-- Person : manages >
+FamilyTree ..> TraversalStrategy : uses
+FamilyTree ..> PersonNode : builds
+FamilyTree ..> Marriage : creates
+PersonFactory ..> IdGenerator
+
+note bottom: Patterns used: Composite (PersonNode), Strategy (TraversalStrategy), Factory (PersonFactory), Singleton-ish IdGenerator.
+@enduml
